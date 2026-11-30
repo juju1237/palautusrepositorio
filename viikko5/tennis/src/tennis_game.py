@@ -28,6 +28,15 @@ class TennisGame:
             return 'Deuce'
         return f'{self.score_name(self.score_player1)}-All'
 
+    def is_advantage_or_win(self):
+        scores_difference = self.score_player1 - self.score_player2
+
+        if abs(scores_difference) == 1:
+            return self.advantage(scores_difference)
+
+        elif abs(scores_difference) >= 2:
+            return self.win_situation(scores_difference)
+
     def advantage(self, scores_difference):
         if scores_difference == 1:
             return "Advantage player1"
@@ -38,15 +47,6 @@ class TennisGame:
             return "Win for player1"
         elif scores_difference <= -2:
             return "Win for player2"
-
-    def is_advantage_or_win(self):
-        scores_difference = self.score_player1 - self.score_player2
-
-        if abs(scores_difference) == 1:
-            return self.advantage(scores_difference)
-
-        elif abs(scores_difference) >= 2:
-            return self.win_situation(scores_difference)
 
     def get_score(self):
         if self.score_player1 == self.score_player2:
