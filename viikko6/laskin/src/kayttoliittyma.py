@@ -9,40 +9,36 @@ class Komento(Enum):
     KUMOA = 4
 
 
-class Summa:
+class KomentoOlio:
     def __init__(self, sovelluslogiikka, lue_syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._edellinen_arvo = 0
 
     def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
+        self._toteuta()
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
+
+    def _toteuta(self):
+        raise NotImplementedError
+
+
+class Summa(KomentoOlio):
+    def _toteuta(self):
         self._sovelluslogiikka.plus(_syote_kokonaisluvuksi(self._lue_syote))
 
 
-class Erotus:
-    def __init__(self, sovelluslogiikka, lue_syote):
-        self._sovelluslogiikka = sovelluslogiikka
-        self._lue_syote = lue_syote
-
-    def suorita(self):
+class Erotus(KomentoOlio):
+    def _toteuta(self):
         self._sovelluslogiikka.miinus(_syote_kokonaisluvuksi(self._lue_syote))
 
 
-class Nollaus:
-    def __init__(self, sovelluslogiikka, lue_syote):
-        self._sovelluslogiikka = sovelluslogiikka
-        self._lue_syote = lue_syote
-
-    def suorita(self):
+class Nollaus(KomentoOlio):
+    def _toteuta(self):
         self._sovelluslogiikka.nollaa()
-
-
-class Kumoa:
-    def __init__(self, sovelluslogiikka, lue_syote):
-        self._sovelluslogiikka = sovelluslogiikka
-        self._lue_syote = lue_syote
-
-    def suorita(self):
-        pass
 
 
 def _syote_kokonaisluvuksi(lue_syote):
@@ -59,9 +55,9 @@ class Kayttoliittyma:
         self._komennot = {
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
-            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote)
+            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote)
         }
+        self._edellinen_komento = None
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -107,10 +103,19 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        komento_olio = self._komennot[komento]
-        komento_olio.suorita()
+        if komento == Komento.KUMOA:
+            if self._edellinen_komento:
+                self._edellinen_komento.kumoa()
+                self._edellinen_komento = None
+        else:
+            komento_olio = self._komennot[komento]
+            komento_olio.suorita()
+            self._edellinen_komento = komento_olio
 
-        self._kumoa_painike["state"] = constants.NORMAL
+        if self._edellinen_komento:
+            self._kumoa_painike["state"] = constants.NORMAL
+        else:
+            self._kumoa_painike["state"] = constants.DISABLED
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
