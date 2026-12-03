@@ -86,6 +86,15 @@ class QueryBuilder:
         self.query_list.append(HasFewerThan(value, attr))
         return self
 
+    def one_of(self, *queries):
+        self._built = []
+        for q in queries:
+            self._built.append(q.build())
+        self.query_list.append(Or(*self._built))
+
+        return self
+
+
     def build(self):
         if len(self.query_list) > 0:
             return And(*self.query_list)
